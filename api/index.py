@@ -15,9 +15,11 @@ Ported from spec-driven-presentation-maker-web deck-api, upload-api.
 """
 
 import json
+from botocore.config import Config
 import os
 import re
 import uuid
+from botocore.config import Config
 from typing import Any, Dict, List, Optional
 
 import boto3
@@ -91,7 +93,11 @@ logger = Logger()
 metrics = Metrics()
 dynamodb = boto3.resource("dynamodb")
 table = dynamodb.Table(TABLE_NAME)
-s3_client = boto3.client("s3")
+s3_client = boto3.client(
+    "s3",
+    region_name="ap-northeast-1",
+    config=Config(signature_version="s3v4")
+)
 app = APIGatewayHttpResolver(cors=cors_config)
 
 # --- KB (optional) ---
@@ -1565,3 +1571,4 @@ def handler(event: dict, context: LambdaContext) -> dict:
         Amazon API Gateway response.
     """
     return app.resolve(event, context)
+
